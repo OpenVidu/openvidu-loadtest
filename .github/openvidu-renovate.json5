@@ -1,0 +1,149 @@
+// Dependencies of openvidu-loadtest: which ones are updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file.
+// The Renovate and Dependabot apps of GitHub do not read it. Every dependency
+// has one of these types, in `dependencyDashboardCategory`:
+//
+//   1 production    ends inside the browser emulator or the loadtest
+//                   controller that users build from a release. New versions
+//                   are merged on their own when the tests pass
+//   2 manual        new versions are only reported: a person starts the update
+//   3 development   everything else. Updated like type 1
+//
+// Major versions are only reported, whatever the type. A dependency that
+// matches no rule has no type, and the automation reports it.
+//
+// The last rule that matches a dependency wins.
+{
+	$schema: 'https://docs.renovatebot.com/renovate-schema.json',
+
+	customManagers: [
+		{
+			// The image downloads its release. The test and profiling images
+			// build that tag from source with our profiling patch.
+			customType: 'regex',
+			description: 'livekit-cli, which runs the emulated participants',
+			managerFilePatterns: [
+				'/^browser-emulator/Dockerfile(\\.test|\\.lk-profiling)?$/',
+			],
+			matchStrings: [
+				'ARG LIVEKIT_CLI_VERSION=(?<currentValue>\\S+)',
+				'git checkout v(?<currentValue>\\S+)',
+			],
+			depNameTemplate: 'livekit/livekit-cli',
+			datasourceTemplate: 'github-releases',
+			extractVersionTemplate: '^v(?<version>.+)$',
+		},
+	],
+
+	packageRules: [
+		// --- Type 1 ------------------------------------------------------------
+		{
+			description: 'Libraries of the browser emulator',
+			matchFileNames: ['browser-emulator/package.json'],
+			matchDepTypes: ['dependencies', 'optionalDependencies'],
+			dependencyDashboardCategory: '1 production',
+		},
+		{
+			description: 'Font Awesome of the web page of the browser emulator',
+			matchFileNames: ['browser-emulator/public/**'],
+			dependencyDashboardCategory: '1 production',
+		},
+		{
+			description: 'Spring Boot and the libraries of the controller',
+			matchFileNames: ['loadtest-controller/pom.xml'],
+			matchDepTypes: ['parent', 'import', 'compile'],
+			dependencyDashboardCategory: '1 production',
+		},
+		{
+			description: 'Base images of the two images',
+			matchFileNames: [
+				'browser-emulator/Dockerfile',
+				'loadtest-controller/Dockerfile',
+			],
+			dependencyDashboardCategory: '1 production',
+		},
+
+		// --- Type 3 ------------------------------------------------------------
+		{
+			description: 'Tools to build and test the browser emulator, and pnpm',
+			matchFileNames: ['browser-emulator/package.json'],
+			matchDepTypes: ['devDependencies', 'packageManager'],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'Maven plugins and test libraries of the controller',
+			matchFileNames: ['loadtest-controller/pom.xml'],
+			matchDepTypes: ['build', 'test'],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'Jetty of the fake browser emulator of the controller tests',
+			matchDepNames: [
+				'org.eclipse.jetty:jetty-bom',
+				'org.eclipse.jetty.ee10:jetty-ee10-bom',
+			],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'Maven, through its wrapper',
+			matchManagers: ['maven-wrapper'],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'Test and profiling images, and the Compose files of development and e2e',
+			matchFileNames: [
+				'browser-emulator/Dockerfile.test',
+				'browser-emulator/Dockerfile.lk-profiling',
+				'browser-emulator/docker-compose.dev.yml',
+				'e2e-tests/docker-compose.yml',
+			],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'GitHub Actions, and the Node.js, pnpm and Maven of the workflows',
+			matchManagers: ['github-actions'],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
+			description: 'Our own actions do not wait the days that a new version of others waits',
+			matchDepNames: ['OpenVidu/actions'],
+			minimumReleaseAge: null,
+		},
+
+		// --- Type 2 ------------------------------------------------------------
+		{
+			// Our profiling patch (browser-emulator/vendor) must apply to the new
+			// version, and the submodule browser-emulator/vendor/livekit-cli
+			// moves with it by hand.
+			description: 'livekit-cli',
+			matchDepNames: ['livekit/livekit-cli'],
+			dependencyDashboardCategory: '2 manual',
+			dependencyDashboardApproval: true,
+		},
+
+		// --- Not updated here --------------------------------------------------
+		{
+			description: 'Labels of the GitHub runners, changed by hand',
+			matchDepTypes: ['github-runner'],
+			enabled: false,
+		},
+		{
+			description: 'The oldest Node.js that works, not a version in use',
+			matchDepTypes: ['engines'],
+			enabled: false,
+		},
+		{
+			// Minimum versions of indirect dependencies, set by hand for a CVE.
+			// A `>=` range holds nothing back. Remove each one when the
+			// dependency that brings it requires the fixed version.
+			description: 'Overrides of indirect dependencies',
+			matchFileNames: ['browser-emulator/pnpm-workspace.yaml'],
+			enabled: false,
+		},
+
+		// Not seen by Renovate, because the code sets them: the images that the
+		// browser emulator starts (docker.elastic.co/beats/metricbeat-oss
+		// 7.12.0, and selenium/standalone-* and livekit/livekit-cli at latest).
+	],
+}
