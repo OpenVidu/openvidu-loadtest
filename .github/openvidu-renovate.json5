@@ -34,6 +34,44 @@
 			datasourceTemplate: 'github-releases',
 			extractVersionTemplate: '^v(?<version>.+)$',
 		},
+		{
+			customType: 'regex',
+			description: 'Metricbeat, which the browser emulator starts on every worker',
+			managerFilePatterns: [
+				'/^browser-emulator/src/services/instance\\.service\\.ts$/',
+				'/^browser-emulator/prepare_scripts/install_(base|legacy)\\.sh$/',
+			],
+			matchStrings: [
+				'(?<depName>docker\\.elastic\\.co/beats/metricbeat-oss):(?<currentValue>\\d[^\\s\'"]*)',
+			],
+			datasourceTemplate: 'docker',
+			versioningTemplate: 'docker',
+		},
+		{
+			customType: 'regex',
+			description: 'Images that the tests of the browser emulator start',
+			managerFilePatterns: [
+				'/^browser-emulator/tests/utils/(elasticsearch-testcontainer|s3)-utils\\.ts$/',
+			],
+			matchStrings: [
+				"'(?<depName>docker\\.elastic\\.co/elasticsearch/elasticsearch|adobe/s3mock):(?<currentValue>[^']+)'",
+			],
+			datasourceTemplate: 'docker',
+			versioningTemplate: 'docker',
+		},
+		{
+			customType: 'regex',
+			description: 'Bazelisk, which builds ViSQOL in install_qoe.sh',
+			managerFilePatterns: [
+				'/^browser-emulator/prepare_scripts/install_qoe\\.sh$/',
+			],
+			matchStrings: [
+				'bazelbuild/bazelisk/releases/download/v(?<currentValue>[^/]+)/',
+			],
+			depNameTemplate: 'bazelbuild/bazelisk',
+			datasourceTemplate: 'github-releases',
+			extractVersionTemplate: '^v(?<version>.+)$',
+		},
 	],
 
 	packageRules: [
@@ -101,6 +139,14 @@
 			dependencyDashboardCategory: '3 development',
 		},
 		{
+			description: 'Elasticsearch and S3Mock of the tests',
+			matchDepNames: [
+				'docker.elastic.co/elasticsearch/elasticsearch',
+				'adobe/s3mock',
+			],
+			dependencyDashboardCategory: '3 development',
+		},
+		{
 			description: 'GitHub Actions, and the Node.js, pnpm and Maven of the workflows',
 			matchManagers: ['github-actions'],
 			dependencyDashboardCategory: '3 development',
@@ -118,6 +164,23 @@
 			// moves with it by hand.
 			description: 'livekit-cli',
 			matchDepNames: ['livekit/livekit-cli'],
+			dependencyDashboardCategory: '2 manual',
+			dependencyDashboardApproval: true,
+		},
+		{
+			// The browser emulator starts it with the configuration of
+			// src/assets/metricbeat-config, and no test checks that it ships
+			// the metrics. install_base.sh and install_legacy.sh pull it ahead.
+			description: 'Metricbeat',
+			matchDepNames: ['docker.elastic.co/beats/metricbeat-oss'],
+			dependencyDashboardCategory: '2 manual',
+			dependencyDashboardApproval: true,
+		},
+		{
+			// install_qoe.sh installs the tools of the QoE analysis, in the
+			// Vagrant box or by hand (browser-emulator/README.md). No test runs it.
+			description: 'Bazelisk',
+			matchDepNames: ['bazelbuild/bazelisk'],
 			dependencyDashboardCategory: '2 manual',
 			dependencyDashboardApproval: true,
 		},
@@ -142,8 +205,8 @@
 			enabled: false,
 		},
 
-		// Not seen by Renovate, because the code sets them: the images that the
-		// browser emulator starts (docker.elastic.co/beats/metricbeat-oss
-		// 7.12.0, and selenium/standalone-* and livekit/livekit-cli at latest).
+		// Not updated, by design: the selenium/standalone-* and
+		// livekit/livekit-cli images that the browser emulator starts take
+		// their latest version.
 	],
 }
