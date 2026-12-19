@@ -22,7 +22,7 @@ COPY index-mappings.json ./index-mappings.json
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 ENV COREPACK_HOME=/usr/local/share/corepack
-RUN corepack enable && corepack prepare pnpm@10.30.3 --activate && pnpm install --frozen-lockfile
+RUN corepack enable && pnpm install --frozen-lockfile
 
 RUN mkdir -p /app/node_modules/.vitest && chown node:node /app/node_modules/.vitest
 

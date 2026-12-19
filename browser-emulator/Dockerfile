@@ -2,7 +2,7 @@ FROM node:24-trixie AS build
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@10.30.3 --activate
+RUN corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
