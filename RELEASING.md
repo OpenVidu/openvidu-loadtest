@@ -4,7 +4,7 @@
 
 The canonical project version lives in the top-level `VERSION` file. Every other place that
 mentions the version is derived from it and is verified by `scripts/check-versions.sh` (run in
-CI on every PR via `.github/workflows/check-versions.yml`):
+CI on every PR via `.github/workflows/tests.yml`):
 
 - `browser-emulator/package.json`
 - `browser-emulator/docs/openapi.yaml` (and the generated `browser-emulator/docs/index.html`)
