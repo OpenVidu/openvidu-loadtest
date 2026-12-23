@@ -15,7 +15,7 @@
 		"docker:up": "docker compose up --build",
 		"docker:down": "docker compose down",
 		"build": "tsc",
-		"docs": "pnpm exec redocly build-docs docs/openapi.yaml -o docs/index.html",
+		"docs": "pnpm exec redocly build-docs docs/openapi.yaml -o docs/index.html && echo \"<!-- openapi.yaml sha256:$(sha256sum < docs/openapi.yaml | cut -c1-64) -->\" >> docs/index.html",
 		"watch": "tsc -w",
 		"lint": "eslint src tests dev_scripts --ext .ts",
 		"lint:fix": "eslint src tests dev_scripts --ext .ts --fix",

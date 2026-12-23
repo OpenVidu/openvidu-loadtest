@@ -29,18 +29,25 @@ check "browser-emulator/package.json" "$CANONICAL" "$PKG_VERSION"
 OPENAPI_VERSION="$(awk '/^info:/{f=1} f && /^  version:/{print $2; exit}' browser-emulator/docs/openapi.yaml)"
 check "browser-emulator/docs/openapi.yaml (info.version)" "$CANONICAL" "$OPENAPI_VERSION"
 
-# 3. browser-emulator/docs/index.html — generated from openapi.yaml. Only checked
-#    when browser-emulator's deps are installed (CI always has them; local runs
-#    without node_modules skip this rather than failing on a missing toolchain).
+# 3. browser-emulator/docs/index.html — `pnpm run docs` ends it with the SHA-256 of
+#    the spec it comes from. The page itself is not compared, because every version of
+#    redocly builds another one from the same spec.
+SPEC_SHA="$(sha256sum < browser-emulator/docs/openapi.yaml | cut -c1-64)"
+DOCS_SHA="$(grep -oP '^<!-- openapi\.yaml sha256:\K[0-9a-f]{64}' browser-emulator/docs/index.html | tail -n1 || true)"
+if [[ "$DOCS_SHA" != "$SPEC_SHA" ]]; then
+	errors+=("browser-emulator/docs/index.html is stale — run 'pnpm run docs' in browser-emulator/ and commit the result")
+fi
+#    The installed redocly must still build it. Only checked when browser-emulator's
+#    deps are installed (CI always has them).
 if [[ -d browser-emulator/node_modules ]] && command -v pnpm >/dev/null 2>&1; then
 	TMP_HTML="$(mktemp)"
 	(cd browser-emulator && pnpm exec redocly build-docs docs/openapi.yaml -o "$TMP_HTML" >/dev/null 2>&1) || true
-	if [[ -s "$TMP_HTML" ]] && ! diff -q "$TMP_HTML" browser-emulator/docs/index.html >/dev/null 2>&1; then
-		errors+=("browser-emulator/docs/index.html is stale — run 'pnpm run docs' in browser-emulator/ and commit the result")
+	if [[ ! -s "$TMP_HTML" ]]; then
+		errors+=("redocly does not build browser-emulator/docs/openapi.yaml — run 'pnpm run docs' in browser-emulator/ to see why")
 	fi
 	rm -f "$TMP_HTML"
 else
-	echo "note: skipping docs/index.html staleness check (browser-emulator deps not installed)" >&2
+	echo "note: not checking that redocly builds the docs (browser-emulator deps not installed)" >&2
 fi
 
 # 4. loadtest-controller/pom.xml — the project's own <version>, NOT the
