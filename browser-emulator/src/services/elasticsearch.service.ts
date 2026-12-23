@@ -8,6 +8,10 @@ import type {
 } from '../types/json.type.ts';
 import logger from './logger.service.ts';
 
+// From 9.6, the types of the client describe its Connection option as the module
+// that exports the class, not as the class
+const httpConnection: unknown = HttpConnection;
+
 export class ElasticSearchService {
 	indexName = '';
 
@@ -78,7 +82,9 @@ export class ElasticSearchService {
 			tls: {
 				rejectUnauthorized: false,
 			},
-			...(hasPathPrefix ? { Connection: HttpConnection } : {}),
+			...(hasPathPrefix
+				? { Connection: httpConnection as ClientOptions['Connection'] }
+				: {}),
 			...(username && password
 				? {
 						auth: {

@@ -1,17 +1,15 @@
 import { beforeEach, vi } from 'vitest';
-import { vol } from 'memfs';
-
-export const MOCK_CWD = '/opt/openvidu-loadtest/browser-emulator';
+import { MOCK_CWD, vol } from './virtual-fs.ts';
 
 vi.spyOn(process, 'cwd').mockReturnValue(MOCK_CWD);
 
 vi.mock('node:fs', async () => {
-	const { fs } = await import('memfs');
+	const { fs } = await import('./virtual-fs.ts');
 	return { default: fs };
 });
 
 vi.mock('node:fs/promises', async () => {
-	const { fs } = await import('memfs');
+	const { fs } = await import('./virtual-fs.ts');
 	return { default: fs.promises };
 });
 

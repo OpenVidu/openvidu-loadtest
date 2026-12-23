@@ -1,6 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { vol } from 'memfs';
-import { MOCK_CWD } from '../setup/unit/global-fs-setup.ts';
+import { MOCK_CWD, vol } from '../setup/unit/virtual-fs.ts';
 
 const mockClientConstructor = vi.fn();
 const mockHttpConnection = vi.fn();
