@@ -13,7 +13,7 @@ const logger = baseLogger.child({ module: 's3-utils' });
 
 export async function startS3MockTestContainer(): Promise<StartedS3MockContainer> {
 	logger.info('Starting S3Mock container...');
-	const s3MockContainer = await new S3MockContainer('adobe/s3mock:4.11.0')
+	const s3MockContainer = await new S3MockContainer('adobe/s3mock:4.12.4')
 		.withLogConsumer(stream => {
 			stream.on('data', line => logger.info(line));
 			stream.on('err', line => logger.error(line));
