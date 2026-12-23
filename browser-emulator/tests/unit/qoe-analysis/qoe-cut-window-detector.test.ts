@@ -1,7 +1,7 @@
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { MOCK_CWD } from '../../setup/unit/global-fs-setup.ts';
+import { MOCK_CWD } from '../../setup/unit/virtual-fs.ts';
 import { PADDING_COLORS_RGB } from '../../../src/services/qoe-analysis/qoe-analysis.constants.ts';
 import { detectCutWindowsAndPrepareOcrFrames } from '../../../src/services/qoe-analysis/qoe-cut-window-detector.ts';
 

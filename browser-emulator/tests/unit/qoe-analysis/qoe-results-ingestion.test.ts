@@ -1,6 +1,5 @@
-import { vol } from 'memfs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MOCK_CWD } from '../../setup/unit/global-fs-setup.ts';
+import { MOCK_CWD, vol } from '../../setup/unit/virtual-fs.ts';
 
 const getContainerMock = vi.hoisted(() => vi.fn());
 

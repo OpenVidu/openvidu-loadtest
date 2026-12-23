@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MOCK_CWD } from '../../setup/unit/global-fs-setup.ts';
+import { MOCK_CWD } from '../../setup/unit/virtual-fs.ts';
 import { buildAlignedViewerYuv } from '../../../src/services/qoe-analysis/qoe-ocr-aligner.ts';
 
 interface RunnerMockState {

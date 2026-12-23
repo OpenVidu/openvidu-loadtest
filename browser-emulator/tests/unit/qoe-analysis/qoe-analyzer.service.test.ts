@@ -1,7 +1,7 @@
 import fsPromises from 'node:fs/promises';
 import os from 'node:os';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MOCK_CWD } from '../../setup/unit/global-fs-setup.ts';
+import { MOCK_CWD } from '../../setup/unit/virtual-fs.ts';
 
 const preparePresenterArtifactsMock = vi.hoisted(() => vi.fn());
 const fixVideoResolutionMock = vi.hoisted(() => vi.fn());

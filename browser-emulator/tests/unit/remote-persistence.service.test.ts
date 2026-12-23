@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { RemotePersistenceService } from '../../src/services/files/remote-persistence.service.ts';
-import { MOCK_CWD } from '../setup/unit/global-fs-setup.ts';
-import { vol } from 'memfs';
+import { MOCK_CWD, vol } from '../setup/unit/virtual-fs.ts';
 import type { RemotePersistenceRepository } from '../../src/repositories/files/remote-persistence.repository.ts';
 
 interface RepositoryMockBundle {
