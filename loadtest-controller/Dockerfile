@@ -1,4 +1,4 @@
-FROM maven:3.9.14-eclipse-temurin-25-alpine AS build
+FROM maven:3.10.3-eclipse-temurin-25-alpine AS build
 WORKDIR /workspace
 
 # Copy only the POM first to cache Maven dependencies layer
