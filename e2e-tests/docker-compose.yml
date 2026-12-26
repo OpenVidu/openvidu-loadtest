@@ -56,7 +56,7 @@ services:
       - /tmp/openvidu-loadtest:/tmp/openvidu-loadtest
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.2
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     container_name: elasticsearch-e2e
     restart: no
     stop_grace_period: 60s
@@ -77,7 +77,7 @@ services:
       - browseremulator
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:9.4.2
+    image: docker.elastic.co/kibana/kibana:9.6.0
     container_name: kibana-e2e
     restart: no
     stop_grace_period: 60s
@@ -92,7 +92,7 @@ services:
         condition: service_started
 
   metricbeat-masternode:
-    image: docker.elastic.co/beats/metricbeat:7.12.0
+    image: docker.elastic.co/beats/metricbeat:7.17.29
     container_name: metricbeat-masternode-e2e
     restart: no
     user: root
@@ -115,7 +115,7 @@ services:
         condition: service_healthy
 
   metricbeat-medianode:
-    image: docker.elastic.co/beats/metricbeat:7.12.0
+    image: docker.elastic.co/beats/metricbeat:7.17.29
     container_name: metricbeat-medianode-e2e
     restart: no
     user: root
@@ -138,7 +138,7 @@ services:
         condition: service_healthy
 
   metricbeat-browseremulator:
-    image: docker.elastic.co/beats/metricbeat:7.12.0
+    image: docker.elastic.co/beats/metricbeat:7.17.29
     container_name: metricbeat-browseremulator-e2e
     restart: no
     user: root
