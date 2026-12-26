@@ -11,7 +11,7 @@ const logger = baseLogger.child({
 export async function startElasticSearchTestContainer(): Promise<StartedElasticsearchContainer> {
 	logger.info('Starting ElasticSearch container...');
 	const container = await new ElasticsearchContainer(
-		'docker.elastic.co/elasticsearch/elasticsearch:9.3.2',
+		'docker.elastic.co/elasticsearch/elasticsearch:9.6.0',
 	)
 		.withEnvironment({
 			'discovery.type': 'single-node',
