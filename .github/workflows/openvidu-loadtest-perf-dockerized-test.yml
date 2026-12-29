@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup OpenVidu Local Deployment
-        uses: OpenVidu/actions/start-openvidu-local-deployment@5ef3c4c1f5cf88f5c2d74835f105c2d8385063a4 # v1.0.29
+        uses: OpenVidu/actions/start-openvidu-local-deployment@008d2af430b7d6de880dc88fac5400adf2cbd9e3 # v1.0.30
         with:
           ref-openvidu-local-deployment: main
 
@@ -97,4 +97,4 @@ jobs:
 
       - name: Clean up
         if: always()
-        uses: OpenVidu/actions/cleanup@5ef3c4c1f5cf88f5c2d74835f105c2d8385063a4 # v1.0.29
+        uses: OpenVidu/actions/cleanup@008d2af430b7d6de880dc88fac5400adf2cbd9e3 # v1.0.30
